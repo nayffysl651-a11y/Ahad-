@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أحد للصلاة | مواقيت الصلاة</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="أحد للصلاة" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080a12;
+      --surface: #111625;
+      --surface-2: #171e33;
+      --accent: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.16);
+      --accent-border: rgba(168, 85, 247, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #22c55e;
+      --ambient-opacity: 0.45;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% -5%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 55%),
+        var(--bg);
+      padding: calc(env(safe-area-inset-top) + 12px) 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--ambient-opacity);
+      transition: opacity 0.3s ease;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 999px;
+      filter: blur(85px);
+      background: var(--accent);
+      top: -90px;
+      right: -80px;
+      animation: pulseGlow 6s ease-in-out infinite alternate;
+    }
+
+    .ambient-glow.second {
+      width: 260px;
+      height: 260px;
+      bottom: 40px;
+      left: -80px;
+      top: auto;
+      right: auto;
+      animation-delay: 2.5s;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.95); opacity: 0.55; }
+      100% { transform: scale(1.15); opacity: 0.95; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .top-announcement {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, var(--accent-soft), var(--surface-2));
+      border: 1px solid var(--accent-border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .top-announcement.show {
+      display: flex;
+    }
+
+    .announcement-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .announcement-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .logo-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 10px 18px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .logo-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 900;
+      user-select: none;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .clock-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .live-clock {
+      font-size: 1.5rem;
+      font-weight: 900;
+      direction: ltr;
+      color: var(--text);
+    }
+
+    .date-info {
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .decor-strip {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .decor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--accent-border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .next-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .next-prayer {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .countdown {
+      margin-top: 6px;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .iqama-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .prayer-row {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prayer-row.active {
+      border-color: var(--accent);
+      background: linear-gradient(90deg, var(--accent-soft), var(--surface));
+    }
+
+    .prayer-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .prayer-time {
+      font-size: 1.05rem;
+      font-weight: 900;
+      direction: ltr;
+    }
+
+    .owner-panel {
+      display: none;
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .owner-panel.open {
+      display: block;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 1.02rem;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .swatch {
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.selected {
+      border-color: #fff;
+      transform: scale(1.05);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .choice-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.09);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .actions-row .btn {
+      flex: 1;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--success);
+      text-align: center;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ambientLayer" class="ambient-layer">
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow second"></div>
+  </div>
+
+  <div class="app">
+    <div id="topAnnouncement" class="top-announcement">
+      <span class="announcement-badge">إعلان</span>
+      <span id="announcementText" class="announcement-text"></span>
+    </div>
+
+    <header>
+      <div class="logo-box">
+        <div id="logoVisual" class="logo-icon"></div>
+        <span id="logoBadgeText" class="logo-text">أحد للصلاة • مواقيت الصلاة</span>
+      </div>
+      <h1 id="siteTitle">أحد للصلاة</h1>
+      <p id="siteSubtitle" class="sub">المدينة المنورة • مواقيت الصلاة اليومية</p>
+    </header>
+
+    <section class="clock-card">
+      <div id="liveClock" class="live-clock">--:--:--</div>
+      <div id="dateInfo" class="date-info"></div>
+    </section>
+
+    <div id="decorStrip" class="decor-strip"></div>
+
+    <section class="hero-card">
+      <div class="next-label">الصلاة القادمة</div>
+      <div id="nextPrayerName" class="next-prayer">جاري التحميل...</div>
+      <div id="countdownText" class="countdown">--:--:--</div>
+      <div id="iqamaInfo" class="iqama-note"></div>
+    </section>
+
+    <section id="prayersList" class="prayers-grid"></section>
+
+    <section id="ownerPanel" class="owner-panel">
+      <div class="panel-title">
+        <span>⚙️ لوحة تعديل موقع أحد للصلاة</span>
+        <button class="btn btn-danger" style="padding:6px 10px;font-size:0.78rem;" onclick="lockOwnerPanel()">قفل</button>
+      </div>
+
+      <div class="field">
+        <label>نظام الإعلان العلوي (يظهر للجميع فوق الصفحة)</label>
+        <input id="inpAnnouncement" type="text" placeholder="اكتب نص الإعلان هنا..." />
+        <div class="actions-row" style="margin-top:8px;">
+          <select id="selAnnouncementMode">
+            <option value="on">تفعيل الإعلان للجميع</option>
+            <option value="off">إخفاء الإعلان</option>
+          </select>
+          <button type="button" class="btn btn-ghost" onclick="copyAnnouncementSnippet()">نسخ سطر الكود</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>صوت الأذان وصوت الإقامة</label>
+        <div class="choices-grid">
+          <select id="selAdhanSound">
+            <option value="on">صوت الأذان: مفعّل</option>
+            <option value="off">صوت الأذان: متوقف</option>
+          </select>
+          <select id="selIqamaSound">
+            <option value="on">صوت الإقامة: مفعّل</option>
+            <option value="off">صوت الإقامة: متوقف</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:8px;margin-bottom:8px;">
+          <label>مدة الإقامة بعد الأذان (بالدقائق)</label>
+          <input id="inpIqamaMinutes" type="number" min="1" max="45" value="15" />
+        </div>
+        <div class="actions-row" style="margin-top:6px;">
+          <button type="button" class="btn btn-ghost" onclick="playChime('adhan')">🔊 تجربة صوت الأذان</button>
+          <button type="button" class="btn btn-ghost" onclick="playChime('iqama')">🔔 تجربة صوت الإقامة</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>عنوان الموقع</label>
+        <input id="inpTitle" type="text" />
+      </div>
+
+      <div class="field">
+        <label>المدينة (لجلب المواقيت تلقائياً)</label>
+        <input id="inpCity" type="text" placeholder="مثال: Madinah أو Riyadh أو Makkah" />
+      </div>
+
+      <div class="field">
+        <label>نص شارة الشعار</label>
+        <input id="inpBadge" type="text" />
+      </div>
+
+      <div class="field">
+        <label>ألوان جاهزة + لون مخصص</label>
+        <div id="colorSwatches" class="swatches"></div>
+        <input id="inpCustomColor" type="text" placeholder="كود لون HEX مثل #a855f7 أو #ef4444" />
+      </div>
+
+      <div class="field">
+        <label>شعار المسجد / الشكل الأساسي</label>
+        <div id="mosqueChoices" class="choices-grid"></div>
+      </div>
+
+      <div class="field">
+        <label>رابط صورة شعار مخصصة (اختياري)</label>
+        <input id="inpCustomLogoUrl" type="text" placeholder="https://example.com/mosque.png" />
+      </div>
+
+      <div class="field">
+        <label>الأشكال الزخرفية (سحاب / أمبد / إضاءة)</label>
+        <div id="decorChoices" class="choices-grid"></div>
+      </div>
+
+      <div class="field">
+        <label>قوة الإضاءة المحيطية (Ambient)</label>
+        <select id="selAmbient">
+          <option value="0">إيقاف الإضاءة المحيطية</option>
+          <option value="0.25">هادئة (25%)</option>
+          <option value="0.45">متوسطة (45%)</option>
+          <option value="0.75">قوية (75%)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>تغيير كلمة مرور لوحة المالك</label>
+        <input id="inpNewPass" type="password" placeholder="اتركه فارغاً للإبقاء على كلمة المرور الحالية" />
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" onclick="saveOwnerSettings()">حفظ التعديلات</button>
+        <button class="btn btn-ghost" onclick="resetOwnerSettings()">استعادة الافتراضي</button>
+      </div>
+
+      <div id="panelStatus" class="status-msg"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "AHAD_PRAYER_CONFIG_V3";
+
+    const DEFAULT_CONFIG = {
+      passcode: "1414",
+      title: "أحد للصلاة",
+      city: "Madinah",
+      badge: "أحد للصلاة • مواقيت الصلاة",
+      accent: "#a855f7",
+      mosqueIcon: "dome",
+      customLogoUrl: "",
+      decorMode: "cloud-ambient",
+      ambientOpacity: "0.45",
+      announcementText: "",
+      announcementEnabled: false,
+      adhanSoundEnabled: true,
+      iqamaSoundEnabled: true,
+      iqamaMinutes: 15
+    };
+
+    const PRESET_COLORS = [
+      { name: "بنفسجي ملكي", hex: "#a855f7" },
+      { name: "أحمر قرمزي", hex: "#ef4444" },
+      { name: "ذهبي فاخر", hex: "#eab308" },
+      { name: "زمردي", hex: "#10b981" },
+      { name: "سماوي", hex: "#06b6d4" },
+      { name: "أزرق ليلي", hex: "#3b82f6" }
+    ];
+
+    const MOSQUE_ICONS = {
+      dome: {
+        label: "مسجد بقبة وهلال",
+        svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4.5 3.5-7 7-7 10v7h14v-7c0-3-2.5-6.5-7-10z"/><path d="M9 20v-4a3 3 0 0 1 6 0v4"/><path d="M12 1v2"/></svg>`
+      },
+      minaret: {
+        label: "مئذنة ومسجد",
+        svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l3-3 3 3v12"/><path d="M10 21v-6a4 4 0 0 1 8 0v6"/><path d="M7 2v4"/><path d="M2 21h18"/></svg>`
+      },
+      arch: {
+        label: "محراب إسلامي",
+        svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/><path d="M3 21h18"/></svg>`
+      },
+      cloudMosque: {
+        label: "سحاب ومسجد",
+        svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13v6"/></svg>`
+      }
+    };
+
+    const DECOR_MODES = [
+      { id: "cloud-ambient", label: "سحاب + أمبد ☁️✨" },
+      { id: "cloud", label: "سحاب فقط ☁️" },
+      { id: "ambient", label: "إضاءة أمبد فقط ✨" },
+      { id: "none", label: "بدون أشكال إضافية" }
+    ];
+
+    let config = loadConfig();
+    let isOwnerUnlocked = false;
+    let prayerTimings = null;
+    let countdownTimer = null;
+    let triggeredAdhanKey = "";
+    let triggeredIqamaKey = "";
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_CONFIG };
+        return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function saveLocalConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    }
+
+    function applyVisualConfig() {
+      document.documentElement.style.setProperty("--accent", config.accent);
+      document.documentElement.style.setProperty("--ambient-opacity", config.ambientOpacity);
+
+      document.getElementById("siteTitle").textContent = config.title || "أحد للصلاة";
+      document.getElementById("logoBadgeText").textContent = config.badge || "أحد للصلاة • مواقيت الصلاة";
+      document.getElementById("siteSubtitle").textContent = `${config.city || "Madinah"} • مواقيت الصلاة اليومية`;
+
+      const annBox = document.getElementById("topAnnouncement");
+      const annText = document.getElementById("announcementText");
+      if (config.announcementEnabled && config.announcementText && config.announcementText.trim() !== "") {
+        annText.textContent = config.announcementText.trim();
+        annBox.classList.add("show");
+      } else {
+        annBox.classList.remove("show");
+      }
+
+      const logoVisual = document.getElementById("logoVisual");
+      if (config.customLogoUrl && config.customLogoUrl.trim() !== "") {
+        logoVisual.innerHTML = `<img src="${config.customLogoUrl.trim()}" alt="Logo" class="logo-img" />`;
+      } else {
+        const iconObj = MOSQUE_ICONS[config.mosqueIcon] || MOSQUE_ICONS.dome;
+        logoVisual.innerHTML = iconObj.svg;
+      }
+
+      const ambientLayer = document.getElementById("ambientLayer");
+      const showAmbient = config.decorMode === "ambient" || config.decorMode === "cloud-ambient";
+      ambientLayer.style.display = showAmbient && Number(config.ambientOpacity) > 0 ? "block" : "none";
+
+      const decorStrip = document.getElementById("decorStrip");
+      const showCloud = config.decorMode === "cloud" || config.decorMode === "cloud-ambient";
+      const chips = [];
+      if (showCloud) chips.push(`<span class="decor-chip">☁️ سحاب هادئ</span>`);
+      if (showAmbient) chips.push(`<span class="decor-chip">✨ إضاءة أمبد</span>`);
+      const chosenMosque = MOSQUE_ICONS[config.mosqueIcon] || MOSQUE_ICONS.dome;
+      chips.push(`<span class="decor-chip">🕌 ${chosenMosque.label}</span>`);
+      decorStrip.innerHTML = chips.join("");
+    }
+
+    function playChime(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = type === "adhan"
+          ? [440, 554.37, 659.25, 880, 659.25, 554.37, 440]
+          : [587.33, 783.99, 987.77, 783.99];
+
+        let startTime = ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          const duration = type === "adhan" ? 0.36 : 0.24;
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+          startTime += duration + (idx === notes.length - 1 ? 0 : 0.08);
+        });
+      } catch {}
+    }
+
+    function promptOwnerAccess() {
+      if (isOwnerUnlocked) {
+        document.getElementById("ownerPanel").classList.add("open");
+        return;
+      }
+      const entered = prompt("أدخل كلمة مرور المالك:");
+      if (entered === null) return;
+      if (entered === config.passcode) {
+        isOwnerUnlocked = true;
+        populateOwnerForm();
+        document.getElementById("ownerPanel").classList.add("open");
+      } else {
+        alert("كلمة المرور غير صحيحة.");
+      }
+    }
+
+    function lockOwnerPanel() {
+      isOwnerUnlocked = false;
+      document.getElementById("ownerPanel").classList.remove("open");
+      document.getElementById("panelStatus").textContent = "";
+      if (window.location.hash === "#owner") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+
+    function populateOwnerForm() {
+      document.getElementById("inpAnnouncement").value = config.announcementText || "";
+      document.getElementById("selAnnouncementMode").value = config.announcementEnabled ? "on" : "off";
+      document.getElementById("selAdhanSound").value = config.adhanSoundEnabled ? "on" : "off";
+      document.getElementById("selIqamaSound").value = config.iqamaSoundEnabled ? "on" : "off";
+      document.getElementById("inpIqamaMinutes").value = config.iqamaMinutes || 15;
+      document.getElementById("inpTitle").value = config.title;
+      document.getElementById("inpCity").value = config.city;
+      document.getElementById("inpBadge").value = config.badge;
+      document.getElementById("inpCustomColor").value = config.accent;
+      document.getElementById("inpCustomLogoUrl").value = config.customLogoUrl;
+      document.getElementById("selAmbient").value = config.ambientOpacity;
+      document.getElementById("inpNewPass").value = "";
+
+      const swatchesEl = document.getElementById("colorSwatches");
+      swatchesEl.innerHTML = PRESET_COLORS.map(c => `
+        <button type="button"
+          class="swatch ${config.accent.toLowerCase() === c.hex.toLowerCase() ? "selected" : ""}"
+          style="background:${c.hex}"
+          title="${c.name}"
+          onclick="selectPresetColor('${c.hex}')">
+        </button>
+      `).join("");
+
+      const mosqueEl = document.getElementById("mosqueChoices");
+      mosqueEl.innerHTML = Object.entries(MOSQUE_ICONS).map(([key, item]) => `
+        <button type="button"
+          class="choice-btn ${config.mosqueIcon === key ? "active" : ""}"
+          onclick="selectMosqueIcon('${key}')">
+          <span>${item.svg}</span>
+          <span>${item.label}</span>
+        </button>
+      `).join("");
+
+      const decorEl = document.getElementById("decorChoices");
+      decorEl.innerHTML = DECOR_MODES.map(d => `
+        <button type="button"
+          class="choice-btn ${config.decorMode === d.id ? "active" : ""}"
+          onclick="selectDecorMode('${d.id}')">
+          <span>${d.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectPresetColor(hex) {
+      config.accent = hex;
+      document.getElementById("inpCustomColor").value = hex;
+      applyVisualConfig();
+      populateOwnerForm();
+    }
+
+    function selectMosqueIcon(key) {
+      config.mosqueIcon = key;
+      config.customLogoUrl = "";
+      applyVisualConfig();
+      populateOwnerForm();
+    }
+
+    function selectDecorMode(modeId) {
+      config.decorMode = modeId;
+      applyVisualConfig();
+      populateOwnerForm();
+    }
+
+    function copyAnnouncementSnippet() {
+      const txt = document.getElementById("inpAnnouncement").value.trim();
+      const snippet = `announcementEnabled: true, announcementText: "${txt.replace(/"/g, '\\"')}"`;
+      navigator.clipboard?.writeText(snippet);
+      document.getElementById("panelStatus").textContent = "تم نسخ سطر الإعلان للكود ✓";
+    }
+
+    function saveOwnerSettings() {
+      const prevCity = config.city;
+      config.announcementText = document.getElementById("inpAnnouncement").value.trim();
+      config.announcementEnabled = document.getElementById("selAnnouncementMode").value === "on";
+      config.adhanSoundEnabled = document.getElementById("selAdhanSound").value === "on";
+      config.iqamaSoundEnabled = document.getElementById("selIqamaSound").value === "on";
+      config.iqamaMinutes = Math.max(1, Math.min(45, Number(document.getElementById("inpIqamaMinutes").value) || 15));
+      config.title = document.getElementById("inpTitle").value.trim() || DEFAULT_CONFIG.title;
+      config.city = document.getElementById("inpCity").value.trim() || DEFAULT_CONFIG.city;
+      config.badge = document.getElementById("inpBadge").value.trim() || DEFAULT_CONFIG.badge;
+
+      const typedColor = document.getElementById("inpCustomColor").value.trim();
+      if (/^#[0-9A-Fa-f]{6}$/.test(typedColor)) {
+        config.accent = typedColor;
+      }
+
+      config.customLogoUrl = document.getElementById("inpCustomLogoUrl").value.trim();
+      config.ambientOpacity = document.getElementById("selAmbient").value;
+
+      const newPass = document.getElementById("inpNewPass").value.trim();
+      if (newPass.length >= 3) {
+        config.passcode = newPass;
+      }
+
+      saveLocalConfig();
+      applyVisualConfig();
+      populateOwnerForm();
+      renderPrayersAndCountdown();
+      document.getElementById("panelStatus").textContent = "تم حفظ التعديلات بنجاح ✓";
+
+      if (prevCity !== config.city) {
+        fetchPrayerTimes(config.city);
+      }
+    }
+
+    function resetOwnerSettings() {
+      const keepPass = config.passcode;
+      config = { ...DEFAULT_CONFIG, passcode: keepPass };
+      saveLocalConfig();
+      applyVisualConfig();
+      populateOwnerForm();
+      renderPrayersAndCountdown();
+      document.getElementById("panelStatus").textContent = "تمت استعادة الإعدادات الافتراضية ✓";
+      fetchPrayerTimes(config.city);
+    }
+
+    function updateClockAndDate() {
+      const now = new Date();
+      const clockStr = now.toLocaleTimeString("en-GB", { hour12: false });
+      document.getElementById("liveClock").textContent = clockStr;
+
+      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(now);
+
+      const gregorian = new Intl.DateTimeFormat("ar-SA", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(now);
+
+      document.getElementById("dateInfo").innerHTML = `${hijri}<br>${gregorian}`;
+    }
+
+    async function fetchPrayerTimes(city) {
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Saudi%20Arabia&method=4`);
+        const data = await res.json();
+        if (!data || !data.data || !data.data.timings) throw new Error("No timings");
+        prayerTimings = data.data.timings;
+        renderPrayersAndCountdown();
+      } catch {
+        prayerTimings = {
+          Fajr: "05:25",
+          Sunrise: "06:48",
+          Dhuhr: "12:22",
+          Asr: "15:15",
+          Maghrib: "17:35",
+          Isha: "19:05"
+        };
+        renderPrayersAndCountdown();
+      }
+    }
+
+    function renderPrayersAndCountdown() {
+      if (!prayerTimings) return;
+
+      const prayers = [
+        { key: "Fajr", ar: "الفجر", hasIqama: true },
+        { key: "Sunrise", ar: "الشروق", hasIqama: false },
+        { key: "Dhuhr", ar: "الظهر", hasIqama: true },
+        { key: "Asr", ar: "العصر", hasIqama: true },
+        { key: "Maghrib", ar: "المغرب", hasIqama: true },
+        { key: "Isha", ar: "العشاء", hasIqama: true }
+      ];
+
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const nowMinutes = nowSec / 60;
+
+      const parsed = prayers.map(p => {
+        const clean = (prayerTimings[p.key] || "00:00").split(" ")[0];
+        const [hh, mm] = clean.split(":").map(Number);
+        const totalMin = hh * 60 + mm;
+        return { ...p, timeStr: clean, totalMin, totalSec: totalMin * 60 };
+      });
+
+      let nextPrayer = null;
+      let nextMinutes = null;
+
+      for (const item of parsed) {
+        if (item.totalMin > nowMinutes) {
+          nextPrayer = item;
+          nextMinutes = item.totalMin;
+          break;
+        }
+      }
+
+      if (!nextPrayer) {
+        nextPrayer = parsed[0];
+        nextMinutes = parsed[0].totalMin + 24 * 60;
+      }
+
+      document.getElementById("nextPrayerName").textContent = `${nextPrayer.ar} (${nextPrayer.timeStr})`;
+
+      document.getElementById("prayersList").innerHTML = parsed.map(p => `
+        <div class="prayer-row ${p.key === nextPrayer.key ? "active" : ""}">
+          <span class="prayer-name">${p.ar}</span>
+          <span class="prayer-time">${p.timeStr}</span>
+        </div>
+      `).join("");
+
+      const iqamaInfoEl = document.getElementById("iqamaInfo");
+      let activeIqamaTargetSec = null;
+      let activeIqamaPrayerName = "";
+
+      for (const p of parsed) {
+        if (!p.hasIqama) continue;
+        const iqamaSec = p.totalSec + Number(config.iqamaMinutes || 15) * 60;
+        if (nowSec >= p.totalSec && nowSec <= iqamaSec) {
+          activeIqamaTargetSec = iqamaSec;
+          activeIqamaPrayerName = p.ar;
+          break;
+        }
+      }
+
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        updateClockAndDate();
+        const cur = new Date();
+        const curSec = cur.getHours() * 3600 + cur.getMinutes() * 60 + cur.getSeconds();
+
+        for (const p of parsed) {
+          const triggerKey = `${cur.toDateString()}-${p.key}`;
+          if (curSec === p.totalSec && triggeredAdhanKey !== triggerKey) {
+            triggeredAdhanKey = triggerKey;
+            if (config.adhanSoundEnabled) playChime("adhan");
+          }
+          if (p.hasIqama) {
+            const iqSec = p.totalSec + Number(config.iqamaMinutes || 15) * 60;
+            const iqKey = `${cur.toDateString()}-${p.key}-iqama`;
+            if (curSec === iqSec && triggeredIqamaKey !== iqKey) {
+              triggeredIqamaKey = iqKey;
+              if (config.iqamaSoundEnabled) playChime("iqama");
+            }
+          }
+        }
+
+        let targetSec = nextMinutes * 60;
+        if (targetSec <= curSec) targetSec += 24 * 3600;
+        const diff = targetSec - curSec;
+        const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        const s = String(diff % 60).padStart(2, "0");
+        document.getElementById("countdownText").textContent = `المتبقي: ${h}:${m}:${s}`;
+
+        if (activeIqamaTargetSec && curSec <= activeIqamaTargetSec) {
+          const rem = activeIqamaTargetSec - curSec;
+          const im = String(Math.floor(rem / 60)).padStart(2, "0");
+          const isec = String(rem % 60).padStart(2, "0");
+          iqamaInfoEl.textContent = `إقامة صلاة ${activeIqamaPrayerName} بعد: ${im}:${isec}`;
+        } else {
+          iqamaInfoEl.textContent = `مدة الإقامة بعد الأذان: ${config.iqamaMinutes} دقائق`;
+        }
+      }, 1000);
+    }
+
+    let pressTimer = null;
+    const titleEl = document.getElementById("siteTitle");
+    titleEl.addEventListener("touchstart", () => {
+      pressTimer = setTimeout(() => promptOwnerAccess(), 1200);
+    }, { passive: true });
+    titleEl.addEventListener("touchend", () => {
+      if (pressTimer) clearTimeout(pressTimer);
+    });
+    titleEl.addEventListener("mousedown", () => {
+      pressTimer = setTimeout(() => promptOwnerAccess(), 1200);
+    });
+    titleEl.addEventListener("mouseup", () => {
+      if (pressTimer) clearTimeout(pressTimer);
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#owner") {
+        promptOwnerAccess();
+      }
+    });
+
+    updateClockAndDate();
+    applyVisualConfig();
+    fetchPrayerTimes(config.city);
+
+    if (window.location.hash === "#owner") {
+      setTimeout(() => promptOwnerAccess(), 250);
+    }
+  </script>
+</body>
+</html>
